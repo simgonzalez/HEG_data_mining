@@ -282,7 +282,38 @@ small regions. This remains a descriptive result: it does not establish a
 causal interpretation, and a classifier would be needed to turn these regions
 into predictions.
 
-## 4. Probability calculations and Bayes' theorem
+## 4. Theoretical Questions for the Quantitative Attributes
+For this part of the analysis, the attribute that is going to be used is the **time spent company**, in order to better visualise the different calculations of the distribution on the quantitative attributes.
+The necessary values which are going to be used here (in order to calculate the normal distribution) are the average of the variable, which is 3.493900, the variance which is 2.13757654765494 and the standard deviation (which is the square root of the variance) which is 1.4620453302326.
+With these values, the normal distribution P(f) of the attribute f chosen, is calculated. The function in the program called NormalDistributions generates 100'000 artificial values that follow an normal distributions with the real calculated average, variance and standard deviation provided for the attribute **time spent company**. 
+
+The normal distribution outputs these values:
+```
+| -3    | -2    | -1    | 0     | 1     | 2     | 3     | 4     | 5     | 6     | 7     | 8     | 9     | 10    |
+|0.00001|0.00026|0.00274|0.01753|0.06471|0.16346|0.25515|0.25260|0.15870|0.06516|0.01654|0.00288|0.00025|0.00001|
+```
+The numbers going from -3 to 10 are the values (rounded up) that have the probability to be generated in the normal distribution. Since the quantitative attribute references the years that an employee has worked in the company, this numbersmust be rounded up to the closest integer. The numbers range from -3 because the principle of a normal distribution is to generate an X amount of values that are following a certain average, variable and standard deviation.
+Also, by the principle of having the biggest probability towards the middle of the interval of numbers [-3, 10], it is normal that the probability of an employee to have spend 3 years in the company to be 0.25515 (meaning 25.51%), since the average is 3.49, and the probability of an employee to have spend -3 years in the company to be 0.00001 (meaning 0.001%), so not really that realistic.
+
+The conditional distribution between the chosen variable **time spent company** and the target variable **left** is being divided in 2: P(f | y==0) and P(f | y==1) since 0 and 1 are the only values that the qualitative attribute **left** can have.
+The process of calculating these 2 distributions closely follows the one for calculating the normal distribution of the attribute **time spent company** alone. 
+The output of the conditional normal distribution P(f | y=0) is very similar to the output given by the normal distribution P(f) in the probability of the interval of numbers [-3, 10], as well their respective probabilities. However, the output of the conditional normal distribution P(f | y=1) is different, in the sense that the interval of probable values is [0, 8] which the higest probability for the values 4, followed by the probabilities of the values 3 and 5. This fact comes from the actual real distributions of P(f), P(f | y=0) and P(f | y=1), where, as it was highlighted in the results of the fonction AttributesQuantitatives, the average of each one of the distributions being in the center of the interval and the other distribution of the other values decreases as the intervals move further away from the interval where the average is placed.
+
+For the built QuantitativeAttrsTheory function which visualises the graphs for both the real and the normal distribution for the 3 main distributions that we're looking at, with the real distribution of a function right next to the normal distribution of the same function, in order to be able to compare the 2 graphs.
+
+In visualising the first real and normal distributions for the P(f) with f being the attribute **time spent company**, while the normal distribution follows the Normal Distribution Law (as per its definition), we notice that on the same interval, the graph showing the real distribution has a strong concentration around the 2-3 year mark, with a lack of symmetry around the mean which is 3.49, because the graph has a long tail on the right (going towards the 10 year mark).
+Conclusion: The overall real distribution does not closely resemble a normal distribution because of its strong asymmetry and concentration around lower values.
+
+In visualising the second real and normal distributions for the P(f | y = 0), we still see the normal distribution following the Normal Distribtion Law and the real distribution being very similar tot the real distribution of P(f). This similarities were also noticed in the mere calculation of these distributions, making the numerical results on intervals coherent with the bar plot results in a graph. The real distribution also has a strong concentration around the 2-3 years mark, with a lack of symmetry around the mean and with a right-skewed distribution of the values to the 10 year mark.
+Conclusion: The conditional real distribution of f knowing that y=0 does not seem to follow a normal distribution, due to asymmetry and concentration around its lower values.
+
+In visualising the third real and normal distributions for the P(f | y = 1), we still notice the normal distribution following the Normal Distribution Law (as that is to be expected) and the real distribution in this case is not similar to the 2 previous ones, but it also lacks the bell-shaped pattern which would indicate the following of the Normal Distribution Law.
+Conclusion: Even though this distribution is not as skewed to the right as the other 2, it still does not seem to follow a normal distribution, due to its asymmetry in shape.
+
+Overall conclusion: The attribute **time spent company** does not seem to follow a normal distribution. This statement is based on the numerical and visual comparisons of the histograms. This stays true for either the distribution of the attribute alone or for the conditional distribution of it and the attribute **left**. Therefore, a normal distribution does not constitute an appropriate approximation for this attribute.
+
+
+## 5. Probability calculations and Bayes' theorem
 
 The following example uses \(f=promotion\_last\_5years\) and
 \(y=left\). The joint distribution estimated from the data is:
@@ -349,7 +380,8 @@ carries little information for distinguishing leavers. Thus, Bayes' theorem is
 a mathematical rule that a classification method can use to estimate the most
 likely class of a new employee from the attributes that are known.
 
-## 5. Conclusions for HR
+
+## 6. Conclusions for HR
 
 The qualitative analysis identifies **salary category** as the most promising
 qualitative signal for further investigation: departures are substantially
@@ -367,3 +399,6 @@ combination with it. Their joint plot isolates three at-risk regions covering
 92% of leavers, but the separation is non-linear and leaves some employees
 misclassified, so these descriptive findings should be confirmed with a
 predictive model before being used for HR decisions.
+
+
+
