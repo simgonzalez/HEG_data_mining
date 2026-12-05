@@ -301,50 +301,51 @@ into predictions.
 
 ## 4. Theoretical Questions for the Quantitative Attributes
 
-For this part of the analysis, the attribute that is going to be used is the **time spent company**, in order to better visualise the different calculations of the distribution on the quantitative attributes.
-The necessary values which are going to be used here (in order to calculate the normal distribution) are the average of the variable, which is 3.493900, the variance which is 2.13757654765494 and the standard deviation (which is the square root of the variance) which is 1.4620453302326.
+For this analysis, we use the quantitative attribute `time_spend_company` (denoted by $f$) and the target `left` (denoted by $y$). The overall mean, variance and standard deviation of $f$ are 3.493900, 2.137577 and 1.462045. The class-specific values are:
 
-With these values, the normal distribution P(f) of the attribute f chosen, is calculated. The function in the program called NormalDistributions generates 100'000 artificial values that follow an normal distributions with the real calculated average, variance and standard deviation provided for the attribute **time spent company**. 
+| Distribution | Mean $\mu$ | Variance $\sigma^2$ | Standard deviation $\sigma$ |
+|---|---:|---:|---:|
+| $P(f)$ | 3.493900 | 2.137577 | 1.462045 |
+| $P(f | y=0)$, stayed | 3.373934 | 2.443379 | 1.563 |
+| $P(f | y=1)$, left | 3.877782 | 0.966149 | 0.983 |
 
-The normal distribution outputs these values:
+Using these values, the fitted normal models are:
+
+$$
+ f \sim \mathcal{N}(3.493900,\,2.137577), \qquad
+ f | y=0 \sim \mathcal{N}(3.373934,\,2.443379), \qquad
+ f | y=1 \sim \mathcal{N}(3.877782,\,0.966149),
+$$
+
+where $\mathcal{N}(\mu,\sigma^2)$ denotes a normal distribution with mean $\mu$ and variance $\sigma^2$. We use these distributions as reference models: the analysis generates samples from them and compares their histograms with the observed data.
+
+The conditional model for employees who left is centred at a higher tenure (about 3.88 years) and is narrower than the model for employees who stayed (about 3.37 years). The marginal distribution combines both target classes; it is not simply either conditional distribution, and a mixture of distributions is not necessarily itself normal.
+
+The `NormalDistributions(data, indexF, indexY)` function generates 100,000 artificial values for each of these three models. In that function, the generated values are rounded to the nearest integer so they can be shown on the same integer scale as tenure. Figure 8 shows the resulting simulated distributions. The rounded sample happened to include values from -3 to 10. A negative tenure is impossible in this context, but it can occur in a normal model because its support extends over all real numbers. Rounding the samples also means that the reported proportion at 3 years (for example, 25.515% in this simulation) is a simulated bin frequency, not a probability assigned to exactly 3 years by the continuous model. The exact frequency may vary between runs.
 
 \begin{center}
 \begin{minipage}{0.82\textwidth}
 \centering
 \includegraphics[width=\textwidth]{screenshots/normal_distribution.png}
 
-\textit{Figure 8: Histogram of \(time_spend_company\) normal distribution}
+\textit{Figure 8: Rounded samples from the fitted normal model for $time\_spend\_company$}
 \end{minipage}
 \end{center}
 
-The numbers going from -3 to 10 are the values (rounded up) that have the probability to be generated in the normal distribution. Since the quantitative attribute references the years that an employee has worked in the company, this numbers must be rounded up to the closest integer. The numbers range from -3 because the principle of a normal distribution is to generate an X amount of values that are following a certain average, variable and standard deviation.
-Also, by the principle of having the biggest probability towards the middle of the interval of numbers [-3, 10], it is normal that the probability of an employee to have spend 3 years in the company to be 0.25515 (meaning 25.51%), since the average is 3.49, and the probability of an employee to have spend -3 years in the company to be 0.00001 (meaning 0.001%), so not really that realistic.
-
-The conditional distribution between the chosen variable **time spent company** and the target variable **left** is being divided in 2: P(f | y==0) and P(f | y==1) since 0 and 1 are the only values that the qualitative attribute **left** can have.
-The process of calculating these 2 distributions closely follows the one for calculating the normal distribution of the attribute **time spent company** alone. 
-The output of the conditional normal distribution P(f | y=0) is very similar to the output given by the normal distribution P(f) in the probability of the interval of numbers [-3, 10], as well their respective probabilities. However, the output of the conditional normal distribution P(f | y=1) is different, in the sense that the interval of probable values is [0, 8] which the higest probability for the values 4, followed by the probabilities of the values 3 and 5. This fact comes from the actual real distributions of P(f), P(f | y=0) and P(f | y=1), where, as it was highlighted in the results of the fonction AttributesQuantitatives, the average of each one of the distributions being in the center of the interval and the other distribution of the other values decreases as the intervals move further away from the interval where the average is placed.
-
-For the built QuantitativeAttrsTheory function which visualises the graphs for both the real and the normal distribution for the 3 main distributions that we're looking at, with the real distribution of a function right next to the normal distribution of the same function, in order to be able to compare the 2 graphs.
+The `QuantitativeAttrsTheory(data, indexF, indexY)` function takes the dataset, the column index of the quantitative attribute $f$, and the column index of the target $y$. It generates 100,000 unrounded normal samples for each fitted model and displays six histograms: the real and simulated versions of $P(f)$, $P(f | y=0)$, and $P(f | y=1)$, each pair using the same bins and vertical scale. Figure 9 shows the comparison for `time_spend_company`.
 
 \begin{center}
 \begin{minipage}{0.82\textwidth}
 \centering
 \includegraphics[width=\textwidth]{screenshots/normal_realVSsynthetic.png}
 
-\textit{Figure 9: Real and simulated normal distributions for \(time\_spend\_company\)}
+\textit{Figure 9: Real and simulated distributions for $time\_spend\_company$}
 \end{minipage}
 \end{center}
 
-In visualising the first real and normal distributions for the P(f) with f being the attribute **time spent company**, while the normal distribution follows the Normal Distribution Law (as per its definition), we notice that on the same interval, the graph showing the real distribution has a strong concentration around the 2-3 year mark, with a lack of symmetry around the mean which is 3.49, because the graph has a long tail on the right (going towards the 10 year mark).
-Conclusion: The overall real distribution does not closely resemble a normal distribution because of its strong asymmetry and concentration around lower values.
+For $P(f)$, the real histogram is concentrated around 2–3 years and has a long right tail towards 10 years, unlike the symmetric, bell-shaped normal model. The real distribution for employees who stayed, $P(f | y=0)$, is similarly concentrated at lower tenures and right-skewed, so it also differs from its fitted normal model. For employees who left, $P(f | y=1)$, the fitted model is centred higher and is narrower, consistent with its higher mean and lower standard deviation. However, the real histogram is still not well described by a bell-shaped curve: tenure is integer-valued and its observed frequencies are uneven rather than smoothly symmetric.
 
-In visualising the second real and normal distributions for the P(f | y = 0), we still see the normal distribution following the Normal Distribtion Law and the real distribution being very similar tot the real distribution of P(f). This similarities were also noticed in the mere calculation of these distributions, making the numerical results on intervals coherent with the bar plot results in a graph. The real distribution also has a strong concentration around the 2-3 years mark, with a lack of symmetry around the mean and with a right-skewed distribution of the values to the 10 year mark.
-Conclusion: The conditional real distribution of f knowing that y=0 does not seem to follow a normal distribution, due to asymmetry and concentration around its lower values.
-
-In visualising the third real and normal distributions for the P(f | y = 1), we still notice the normal distribution following the Normal Distribution Law (as that is to be expected) and the real distribution in this case is not similar to the 2 previous ones, but it also lacks the bell-shaped pattern which would indicate the following of the Normal Distribution Law.
-Conclusion: Even though this distribution is not as skewed to the right as the other 2, it still does not seem to follow a normal distribution, due to its asymmetry in shape.
-
-Overall conclusion: The attribute **time spent company** does not seem to follow a normal distribution. This statement is based on the numerical and visual comparisons of the histograms. This stays true for either the distribution of the attribute alone or for the conditional distribution of it and the attribute **left**. Therefore, a normal distribution does not constitute an appropriate approximation for this attribute.
+Overall, `time_spend_company` is not well approximated by a normal distribution, either marginally or conditionally on `left`. This conclusion is supported by the histograms' asymmetry, right tails and discrete support. The normal models are useful as comparisons based on the calculated means and standard deviations, but they do not capture the observed distribution well. They also assign probability to negative tenures, which are impossible; the plots' horizontal axis starts at zero, so that part of the simulated distribution is not visible in Figure 9.
 
 
 ## 5. Probability calculations and Bayes' theorem
@@ -418,19 +419,50 @@ likely class of a new employee from the attributes that are known.
 
 ## 6. Conclusions for HR
 
-The qualitative analysis identifies **salary category** as the most promising
-qualitative signal for further investigation: departures are substantially
-more frequent among low- and medium-salary employees, and those groups contain
-most of the population. **Promotion history**
-is associated with departure, but it is too rare to be a useful screening
-variable: almost all employees had no promotion, and the observed rate for
-that group is barely above the base rate. `department`
-shows a meaningful secondary spread: accounting and HR have the highest
-observed departure rates, while RandD and management have the lowest. The department by itself is not a good indication of wheteher an employee will leave, but it can help identify where retention deserves investigation. Maybe departments with high departure rates have a more stressful work environment or less satisfying work, but this cannot be concluded from the qualitative analysis alone. Further investigation is needed to understand the underlying causes of departures in different departments.
+Across the 10,000 records, 23.81% of employees left. The strongest qualitative
+signal is **salary category**: the observed departure rate is 29.97% for the
+low-salary group, 20.09% for the medium-salary group and 6.08% for the
+high-salary group. This gradient makes pay and perceived fairness reasonable
+subjects for further investigation, but the data do not show that salary
+caused departures. **Department** is a secondary signal: rates range from
+14.12% in RandD to 27.27% in accounting, with HR also above the overall rate.
+These differences can help prioritize questions for local follow-up, not
+establish that a department or its working conditions caused employees to
+leave. Promotion history is not a useful screening rule: although the observed
+rate is lower among the small group who were promoted, 97.89% of employees had
+no promotion and their departure rate (24.20%) is close to the 23.81% baseline.
 
-The quantitative analysis strengthens this conclusion: **satisfaction level**
-is the main quantitative signal of departure, and tenure is useful mainly in
-combination with it. Their joint plot isolates three at-risk regions covering
-92% of leavers, but the separation is non-linear and leaves some employees
-misclassified, so these descriptive findings should be confirmed with a
-predictive model before being used for HR decisions.
+Among the quantitative attributes, **satisfaction level** is the clearest
+univariate signal (importance score 0.905). Employees who stayed had a mean
+satisfaction of 0.667, compared with 0.443 for leavers; 71.0% of leavers had a
+score below 0.5, versus 17.7% of employees who stayed. Low satisfaction is
+therefore a useful reason to explore employees’ experiences and possible
+workplace issues, but it is not a reliable individual-level verdict: some
+leavers had high satisfaction, and the two classes overlap. **Tenure** adds
+complementary information (score 0.345), but its relationship with departure
+is non-monotonic. The observed rate peaks at five years and is also high at
+four years, while no departures are observed from seven years onward in this
+dataset. This pattern should be treated as a hypothesis to investigate, not a
+general rule about employees at those tenure levels.
+
+The joint plot finds three concentrated regions—low satisfaction at four to
+five years, moderate satisfaction at three years, and high satisfaction at
+five to six years—that contain 2,191 of the 2,381 leavers (92%). Outside those
+regions, 190 of 7,809 employees left (2.4%). This is a useful descriptive
+finding about how satisfaction and tenure interact, but the regions were
+identified and assessed on the same dataset; they are not validated
+predictions. In addition, tenure is discrete and right-skewed, so the report’s
+normal models do not describe its observed distribution well. Any later model
+should account for that rather than assume tenure is normally distributed.
+
+For HR, the practical next step is to investigate the employee experience
+behind these associations: review pay and perceived fairness, listen to
+employees across departments, and offer confidential follow-up on satisfaction
+and career development, including around the tenure ranges highlighted above.
+Treat these findings as prompts for support and further inquiry, not as a basis
+for targeting or penalizing individuals. Before using any predictive system,
+validate it on separate data, assess its errors and performance across relevant
+employee groups, and combine quantitative evidence with context from employees.
+The analysis is observational and descriptive; it identifies associations,
+not causes, and further evidence is needed before drawing causal or
+organization-wide conclusions.
