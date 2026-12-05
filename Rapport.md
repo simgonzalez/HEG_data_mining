@@ -301,50 +301,56 @@ into predictions.
 
 ## 4. Theoretical Questions for the Quantitative Attributes
 
-For this part of the analysis, the attribute that is going to be used is the **time spent company**, in order to better visualise the different calculations of the distribution on the quantitative attributes.
-The necessary values which are going to be used here (in order to calculate the normal distribution) are the average of the variable, which is 3.493900, the variance which is 2.13757654765494 and the standard deviation (which is the square root of the variance) which is 1.4620453302326.
+For this analysis, we use the quantitative attribute `time_spend_company` (denoted by $f$) and the target `left` (denoted by $y$). The overall mean, variance and standard deviation of $f$ are 3.493900, 2.137577 and 1.462045. The class-specific values are:
 
-With these values, the normal distribution P(f) of the attribute f chosen, is calculated. The function in the program called NormalDistributions generates 100'000 artificial values that follow an normal distributions with the real calculated average, variance and standard deviation provided for the attribute **time spent company**. 
+| Distribution | Mean $\mu$ | Variance $\sigma^2$ | Standard deviation $\sigma$ |
+|---|---:|---:|---:|
+| $P(f)$ | 3.493900 | 2.137577 | 1.462045 |
+| $P(f | y=0)$, stayed | 3.373934 | 2.443379 | 1.563 |
+| $P(f | y=1)$, left | 3.877782 | 0.966149 | 0.983 |
 
-The normal distribution outputs these values:
+Using these values, the fitted normal models are:
+
+$$
+ f \sim \mathcal{N}(3.493900,\,2.137577), \qquad
+ f | y=0 \sim \mathcal{N}(3.373934,\,2.443379), \qquad
+ f | y=1 \sim \mathcal{N}(3.877782,\,0.966149),
+$$
+
+where $\mathcal{N}(\mu,\sigma^2)$ denotes a normal distribution with mean $\mu$ and variance $\sigma^2$. Its density is
+
+$$
+ p(x;\mu,\sigma)=\frac{1}{\sigma\sqrt{2\pi}}
+ \exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right).
+$$
+
+The conditional model for employees who left is centred at a higher tenure (about 3.88 years) and is narrower than the model for employees who stayed (about 3.37 years). The marginal distribution combines both target classes; it is not simply either conditional distribution, and a mixture of distributions is not necessarily itself normal.
+
+The `NormalDistributions(data, indexF, indexY)` function generates 100,000 artificial values for each of these three models. In that function, the generated values are rounded to the nearest integer so they can be shown on the same integer scale as tenure. Figure 8 shows the resulting simulated distributions. The rounded sample happened to include values from -3 to 10. A negative tenure is impossible in this context, but it can occur in a normal model because its support extends over all real numbers. Rounding the samples also means that the reported proportion at 3 years (for example, 25.515% in this simulation) is a simulated bin frequency, not the probability of an exact value under the continuous normal density. The exact frequency may vary between runs.
 
 \begin{center}
 \begin{minipage}{0.82\textwidth}
 \centering
 \includegraphics[width=\textwidth]{screenshots/normal_distribution.png}
 
-\textit{Figure 8: Histogram of \(time_spend_company\) normal distribution}
+\textit{Figure 8: Rounded samples from the fitted normal model for $time\_spend\_company$}
 \end{minipage}
 \end{center}
 
-The numbers going from -3 to 10 are the values (rounded up) that have the probability to be generated in the normal distribution. Since the quantitative attribute references the years that an employee has worked in the company, this numbers must be rounded up to the closest integer. The numbers range from -3 because the principle of a normal distribution is to generate an X amount of values that are following a certain average, variable and standard deviation.
-Also, by the principle of having the biggest probability towards the middle of the interval of numbers [-3, 10], it is normal that the probability of an employee to have spend 3 years in the company to be 0.25515 (meaning 25.51%), since the average is 3.49, and the probability of an employee to have spend -3 years in the company to be 0.00001 (meaning 0.001%), so not really that realistic.
-
-The conditional distribution between the chosen variable **time spent company** and the target variable **left** is being divided in 2: P(f | y==0) and P(f | y==1) since 0 and 1 are the only values that the qualitative attribute **left** can have.
-The process of calculating these 2 distributions closely follows the one for calculating the normal distribution of the attribute **time spent company** alone. 
-The output of the conditional normal distribution P(f | y=0) is very similar to the output given by the normal distribution P(f) in the probability of the interval of numbers [-3, 10], as well their respective probabilities. However, the output of the conditional normal distribution P(f | y=1) is different, in the sense that the interval of probable values is [0, 8] which the higest probability for the values 4, followed by the probabilities of the values 3 and 5. This fact comes from the actual real distributions of P(f), P(f | y=0) and P(f | y=1), where, as it was highlighted in the results of the fonction AttributesQuantitatives, the average of each one of the distributions being in the center of the interval and the other distribution of the other values decreases as the intervals move further away from the interval where the average is placed.
-
-For the built QuantitativeAttrsTheory function which visualises the graphs for both the real and the normal distribution for the 3 main distributions that we're looking at, with the real distribution of a function right next to the normal distribution of the same function, in order to be able to compare the 2 graphs.
+The `QuantitativeAttrsTheory(data, indexF, indexY)` function takes the dataset, the column index of the quantitative attribute $f$, and the column index of the target $y$. It generates 100,000 unrounded normal samples for each fitted model and displays six histograms: the real and simulated versions of $P(f)$, $P(f | y=0)$, and $P(f | y=1)$, each pair using the same bins and vertical scale. Figure 9 shows the comparison for `time_spend_company`.
 
 \begin{center}
 \begin{minipage}{0.82\textwidth}
 \centering
 \includegraphics[width=\textwidth]{screenshots/normal_realVSsynthetic.png}
 
-\textit{Figure 9: Real and simulated normal distributions for \(time\_spend\_company\)}
+\textit{Figure 9: Real and simulated distributions for $time\_spend\_company$}
 \end{minipage}
 \end{center}
 
-In visualising the first real and normal distributions for the P(f) with f being the attribute **time spent company**, while the normal distribution follows the Normal Distribution Law (as per its definition), we notice that on the same interval, the graph showing the real distribution has a strong concentration around the 2-3 year mark, with a lack of symmetry around the mean which is 3.49, because the graph has a long tail on the right (going towards the 10 year mark).
-Conclusion: The overall real distribution does not closely resemble a normal distribution because of its strong asymmetry and concentration around lower values.
+For $P(f)$, the real histogram is concentrated around 2–3 years and has a long right tail towards 10 years, unlike the symmetric, bell-shaped normal model. The real distribution for employees who stayed, $P(f | y=0)$, is similarly concentrated at lower tenures and right-skewed, so it also differs from its fitted normal model. For employees who left, $P(f | y=1)$, the fitted model is centred higher and is narrower, consistent with its higher mean and lower standard deviation. However, the real histogram is still not well described by a bell-shaped curve: tenure is integer-valued and its observed frequencies are uneven rather than smoothly symmetric.
 
-In visualising the second real and normal distributions for the P(f | y = 0), we still see the normal distribution following the Normal Distribtion Law and the real distribution being very similar tot the real distribution of P(f). This similarities were also noticed in the mere calculation of these distributions, making the numerical results on intervals coherent with the bar plot results in a graph. The real distribution also has a strong concentration around the 2-3 years mark, with a lack of symmetry around the mean and with a right-skewed distribution of the values to the 10 year mark.
-Conclusion: The conditional real distribution of f knowing that y=0 does not seem to follow a normal distribution, due to asymmetry and concentration around its lower values.
-
-In visualising the third real and normal distributions for the P(f | y = 1), we still notice the normal distribution following the Normal Distribution Law (as that is to be expected) and the real distribution in this case is not similar to the 2 previous ones, but it also lacks the bell-shaped pattern which would indicate the following of the Normal Distribution Law.
-Conclusion: Even though this distribution is not as skewed to the right as the other 2, it still does not seem to follow a normal distribution, due to its asymmetry in shape.
-
-Overall conclusion: The attribute **time spent company** does not seem to follow a normal distribution. This statement is based on the numerical and visual comparisons of the histograms. This stays true for either the distribution of the attribute alone or for the conditional distribution of it and the attribute **left**. Therefore, a normal distribution does not constitute an appropriate approximation for this attribute.
+Overall, `time_spend_company` is not well approximated by a normal distribution, either marginally or conditionally on `left`. This conclusion is supported by the histograms' asymmetry, right tails and discrete support. The normal models are useful as comparisons based on the calculated means and standard deviations, but they do not capture the observed distribution well. They also assign probability to negative tenures, which are impossible; the plots' horizontal axis starts at zero, so that part of the simulated distribution is not visible in Figure 9.
 
 
 ## 5. Probability calculations and Bayes' theorem
