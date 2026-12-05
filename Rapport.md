@@ -64,6 +64,18 @@ meaning that the employee stayed and value `1` meaning that the employee left.
 `Id` is excluded from interpretation because it only identifies a record and
 has no employee meaning.
 
+The target distribution is imbalanced, with 76.19% of employees staying and
+23.81% leaving:
+
+\begin{center}
+\begin{minipage}{0.72\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/figure-9.png}
+
+\textit{Figure 1: Target histogram showing the marginal distribution \(P(left)\)}
+\end{minipage}
+\end{center}
+
 ## 2. Qualitative exploratory analysis
 
 For each qualitative attribute \(f\), the notebook computes its distribution
@@ -81,22 +93,25 @@ the high category. The low category contains 48.85% of employees and 61.49% of
 leavers; the high category contains 7.90% of employees and 2.02% of leavers.
 The high category is smaller (790 employees and 48 leavers), but the ordering
 is consistent across the low and medium categories, which together contain
-most of the population.
+most of the population. The figure places the marginal salary distribution
+\(p(salary)\) next to the conditional distribution \(P(left\mid salary)\),
+so the size of each salary group can be compared with its departure rate.
 
 \begin{center}
-\begin{minipage}{0.82\textwidth}
+\begin{minipage}{0.92\textwidth}
 \centering
-\includegraphics[width=\textwidth]{figures/figure-8.png}
+\includegraphics[width=\textwidth]{figures/figure-10.png}
 
-\textit{Figure 1: Conditional distribution of \(left\) by salary category}
+\textit{Figure 2: Marginal probability of salary (left) and conditional distribution of \(left\) by salary (right)}
 \end{minipage}
 \end{center}
 
 ### 2.2 Department
 
 `department` is a useful nominal attribute because the departure rate is not
-the same across departments. The table reports both the size of each group and
-the proportion of employees who left:
+the same across departments. The table and paired figure report both the size
+of each group, through the marginal distribution \(p(department)\), and the
+conditional distribution of the target by department, through \(P(left\mid department)\):
 
 | Department | Employees | \(P(department)\) | Leavers | \(P(left=1\mid department)\) |
 |---|---:|---:|---:|---:|
@@ -121,18 +136,20 @@ and belong to the TP1-B analysis; this TP1-A result alone cannot establish
 which department has the best mood or the greatest workload strain.
 
 \begin{center}
-\begin{minipage}{0.82\textwidth}
+\begin{minipage}{0.95\textwidth}
 \centering
-\includegraphics[width=\textwidth]{figures/figure-7.png}
+\includegraphics[width=\textwidth]{figures/figure-12.png}
 
-\textit{Figure 2: Conditional distribution of \(left\) by department}
+\textit{Figure 3: Marginal probability of department (left) and conditional distribution of \(left\) by department (right)}
 \end{minipage}
 \end{center}
 
 ### 2.3 attribute with no effect
 
 `promotion_last_5years` is associated with the target, but the association is
-concentrated in a very small group. Employees without a promotion represent
+concentrated in a very small group. The paired figure shows the marginal
+probability of promotion history next to \(P(left\mid promotion\_last\_5years)\).
+Employees without a promotion represent
 97.89% of the dataset and have a departure probability of 0.2420. Employees
 with a promotion represent only 2.11% (211 employees and 12 leavers) and have
 a departure probability of 0.0569. The relative difference is large (over four
@@ -144,11 +161,11 @@ employees. Promotion history is thus a weak discriminator despite the large
 relative difference.
 
 \begin{center}
-\begin{minipage}{0.82\textwidth}
+\begin{minipage}{0.92\textwidth}
 \centering
-\includegraphics[width=\textwidth]{figures/figure-6.png}
+\includegraphics[width=\textwidth]{figures/figure-11.png}
 
-\textit{Figure 3: Conditional distribution of \(left\) by promotion history}
+\textit{Figure 4: Marginal probability of promotion history (left) and conditional distribution of \(left\) by promotion history (right)}
 \end{minipage}
 \end{center}
 
@@ -185,7 +202,7 @@ three have scores below 0.17 and almost identical conditional means.
 \centering
 \includegraphics[width=\textwidth]{screenshots/Psatisfaction_level.png}
 
-\textit{Figure 4: Marginal distribution of \(satisfaction_level\) (left) and
+\textit{Figure 5: Marginal distribution of \(satisfaction_level\) (left) and
 conditional distributions given \(left\) (right)}
 \end{minipage}
 \end{center}
@@ -214,7 +231,7 @@ threshold cannot identify all departures.
 \centering
 \includegraphics[width=\textwidth]{screenshots/Ptimespent_company.png}
 
-\textit{Figure 5: Marginal distribution of \(time_spend_company\) (left) and
+\textit{Figure 6: Marginal distribution of \(time_spend_company\) (left) and
 conditional distributions given \(left\) (right)}
 \end{minipage}
 \end{center}
@@ -244,7 +261,7 @@ its usefulness.
 \centering
 \includegraphics[width=\textwidth]{screenshots/scatter_plot.png}
 
-\textit{Figure 6: Scatter plot of \(time_spend_company\) against
+\textit{Figure 7: Scatter plot of \(time_spend_company\) against
 \(satisfaction_level\), with one colour per value of \(left\)}
 \end{minipage}
 \end{center}
@@ -283,16 +300,24 @@ causal interpretation, and a classifier would be needed to turn these regions
 into predictions.
 
 ## 4. Theoretical Questions for the Quantitative Attributes
+
 For this part of the analysis, the attribute that is going to be used is the **time spent company**, in order to better visualise the different calculations of the distribution on the quantitative attributes.
 The necessary values which are going to be used here (in order to calculate the normal distribution) are the average of the variable, which is 3.493900, the variance which is 2.13757654765494 and the standard deviation (which is the square root of the variance) which is 1.4620453302326.
+
 With these values, the normal distribution P(f) of the attribute f chosen, is calculated. The function in the program called NormalDistributions generates 100'000 artificial values that follow an normal distributions with the real calculated average, variance and standard deviation provided for the attribute **time spent company**. 
 
 The normal distribution outputs these values:
-```
-| -3    | -2    | -1    | 0     | 1     | 2     | 3     | 4     | 5     | 6     | 7     | 8     | 9     | 10    |
-|0.00001|0.00026|0.00274|0.01753|0.06471|0.16346|0.25515|0.25260|0.15870|0.06516|0.01654|0.00288|0.00025|0.00001|
-```
-The numbers going from -3 to 10 are the values (rounded up) that have the probability to be generated in the normal distribution. Since the quantitative attribute references the years that an employee has worked in the company, this numbersmust be rounded up to the closest integer. The numbers range from -3 because the principle of a normal distribution is to generate an X amount of values that are following a certain average, variable and standard deviation.
+
+\begin{center}
+\begin{minipage}{0.82\textwidth}
+\centering
+\includegraphics[width=\textwidth]{screenshots/normal_distribution.png}
+
+\textit{Figure 8: Histogram of \(time_spend_company\) normal distribution}
+\end{minipage}
+\end{center}
+
+The numbers going from -3 to 10 are the values (rounded up) that have the probability to be generated in the normal distribution. Since the quantitative attribute references the years that an employee has worked in the company, this numbers must be rounded up to the closest integer. The numbers range from -3 because the principle of a normal distribution is to generate an X amount of values that are following a certain average, variable and standard deviation.
 Also, by the principle of having the biggest probability towards the middle of the interval of numbers [-3, 10], it is normal that the probability of an employee to have spend 3 years in the company to be 0.25515 (meaning 25.51%), since the average is 3.49, and the probability of an employee to have spend -3 years in the company to be 0.00001 (meaning 0.001%), so not really that realistic.
 
 The conditional distribution between the chosen variable **time spent company** and the target variable **left** is being divided in 2: P(f | y==0) and P(f | y==1) since 0 and 1 are the only values that the qualitative attribute **left** can have.
@@ -300,6 +325,15 @@ The process of calculating these 2 distributions closely follows the one for cal
 The output of the conditional normal distribution P(f | y=0) is very similar to the output given by the normal distribution P(f) in the probability of the interval of numbers [-3, 10], as well their respective probabilities. However, the output of the conditional normal distribution P(f | y=1) is different, in the sense that the interval of probable values is [0, 8] which the higest probability for the values 4, followed by the probabilities of the values 3 and 5. This fact comes from the actual real distributions of P(f), P(f | y=0) and P(f | y=1), where, as it was highlighted in the results of the fonction AttributesQuantitatives, the average of each one of the distributions being in the center of the interval and the other distribution of the other values decreases as the intervals move further away from the interval where the average is placed.
 
 For the built QuantitativeAttrsTheory function which visualises the graphs for both the real and the normal distribution for the 3 main distributions that we're looking at, with the real distribution of a function right next to the normal distribution of the same function, in order to be able to compare the 2 graphs.
+
+\begin{center}
+\begin{minipage}{0.82\textwidth}
+\centering
+\includegraphics[width=\textwidth]{screenshots/normal_realVSsynthetic.png}
+
+\textit{Figure 9: Real and simulated normal distributions for \(time\_spend\_company\)}
+\end{minipage}
+\end{center}
 
 In visualising the first real and normal distributions for the P(f) with f being the attribute **time spent company**, while the normal distribution follows the Normal Distribution Law (as per its definition), we notice that on the same interval, the graph showing the real distribution has a strong concentration around the 2-3 year mark, with a lack of symmetry around the mean which is 3.49, because the graph has a long tail on the right (going towards the 10 year mark).
 Conclusion: The overall real distribution does not closely resemble a normal distribution because of its strong asymmetry and concentration around lower values.
@@ -316,7 +350,8 @@ Overall conclusion: The attribute **time spent company** does not seem to follow
 ## 5. Probability calculations and Bayes' theorem
 
 The following example uses \(f=promotion\_last\_5years\) and
-\(y=left\). The joint distribution estimated from the data is:
+\(y=left\) to illustrate joint, marginal and conditional probabilities. The
+joint distribution estimated from the data is:
 
 | \(f\) | \(P(f,y=0)\) | \(P(f,y=1)\) |
 |---|---:|---:|
@@ -399,6 +434,3 @@ combination with it. Their joint plot isolates three at-risk regions covering
 92% of leavers, but the separation is non-linear and leaves some employees
 misclassified, so these descriptive findings should be confirmed with a
 predictive model before being used for HR decisions.
-
-
-
