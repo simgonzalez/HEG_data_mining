@@ -24,11 +24,11 @@ the data for training and one third for testing. Naive Bayes reaches a mean
 accuracy (TBC, *taux de bien classés*) of **84.21%**, with a standard deviation
 of 0.94 percentage points, against a mean majority-class baseline of
 **76.02%**. The improvement is about 8.2 percentage points and is observed in
-all five runs. The model is therefore clearly better than the baseline.
-Accuracy alone, however, hides an asymmetric behaviour: specificity for
-employees who stayed is 92.57%, whereas sensitivity for employees who left is
-only 57.75%. The model recognises stayers very well but misses about 42% of
-leavers.
+all five runs. The folds contain a mean of 2,807 correct predictions out of
+3,334 test instances. The model is therefore clearly better than the
+baseline on overall accuracy. Since this evaluation keeps only the number of
+correct predictions, accuracy and the baseline, it does not measure
+class-specific errors and is not sufficient on its own to justify deployment.
 
 The final model is also interpretable. For the qualitative attribute
 `salary`, Naive Bayes learns the conditional distributions $P(salary\mid class)$ and the prior $P(class)$; applying Bayes' theorem recovers exactly
@@ -95,44 +95,42 @@ is reproducible: the seeds are 2027, 2028, 2029, 2030 and 2031.
 
 The evaluation is implemented in the notebook as the general function
 `evaluateModel()`. It receives the dataset, the **target column index**
-(`targetIndex`), a model-fitting function (`fitFun`), an optional positive
-class (`positiveClass`), an optional list of ignored column indexes
-(`ignoredIndexes`), the number of runs (`runs`), the training proportion
-(`trainProp`) and a base seed (`seed`). The function derives the target name
-and the class levels from `targetIndex`, builds the formula from the predictor
-columns not listed in `ignoredIndexes`, and returns the metrics for each run
-together with their mean and standard deviation:
+(`targetIndex`), a model-fitting function (`fitFun`), an optional list of
+ignored column indexes (`ignoredIndexes`), the number of runs (`runs`), the
+training proportion (`trainProp`) and a base seed (`seed`). The function
+derives the target name from `targetIndex`, builds the formula from the
+predictor columns not listed in `ignoredIndexes`, and returns the correct
+prediction count, accuracy and majority-class baseline for each fold,
+together with their means and standard deviations:
 
+- **correct predictions:** number of test instances whose predicted class
+  matches the actual class;
 - **accuracy (TBC):** proportion of correctly classified test instances;
 - **majority baseline:** proportion of the most frequent class in the same
-  test set, i.e. the accuracy of a classifier that always predicts `stayed`;
-- **sensitivity for leavers:** $P(\text{predicted left}\mid\text{actual left})$, the proportion of leavers that are detected;
-- **specificity for stayers:** $P(\text{predicted stayed}\mid\text{actual stayed})$, the proportion of stayers that are correctly recognised;
-- **precision for leavers:** $P(\text{actual left}\mid\text{predicted left})$, the proportion of predicted leavers who really left.
+  test set, i.e. the accuracy of a classifier that always predicts `stayed`.
 
 For each split, the model is fitted by passing `naiveBayes` as the
 `fitFun` argument and applied to the test set with `predict`. The same
 evaluation function can evaluate another algorithm by passing its fitting
 function (e.g. `rpart`) instead of `naiveBayes`, and another dataset by
 changing `targetIndex` and `ignoredIndexes`; the splitting, metric and
-reporting code remain unchanged. For this dataset, the target is column 8,
-the identifier is column 1, and the positive class is `"1"` (employees who
-left).
+reporting code remain unchanged. For this dataset, the target is column 8 and
+the identifier is column 1.
 
 ## 3. Predictive performance
 
 Table 1 reports the five runs. Accuracy is always above the majority-class
 baseline of the corresponding test set.
 
-| Run | Accuracy (TBC) | Majority baseline | Sensitivity (left) | Specificity (stayed) | Precision (left) |
-|---:|---:|---:|---:|---:|---:|
-| 1 | 83.71% | 76.30% | 55.44% | 92.49% | 69.63% |
-| 2 | 83.74% | 76.09% | 56.59% | 92.27% | 69.71% |
-| 3 | 85.39% | 77.23% | 63.11% | 91.96% | 69.83% |
-| 4 | 85.00% | 74.96% | 59.88% | 93.40% | 75.19% |
-| 5 | 83.17% | 75.49% | 53.73% | 92.73% | 70.58% |
-| **Mean** | **84.21%** | **76.02%** | **57.75%** | **92.57%** | **70.99%** |
-| **Std. dev.** | **0.94** | **0.86** | **3.74** | **0.54** | **2.38** |
+| Run | Correct predictions | Accuracy (TBC) | Majority baseline |
+|---:|---:|---:|---:|
+| 1 | 2,791 | 83.71% | 76.30% |
+| 2 | 2,792 | 83.74% | 76.09% |
+| 3 | 2,847 | 85.39% | 77.23% |
+| 4 | 2,834 | 85.00% | 74.96% |
+| 5 | 2,773 | 83.17% | 75.49% |
+| **Mean** | **2,807.4** | **84.21%** | **76.02%** |
+| **Std. dev.** | **31.48** | **0.94 percentage points** | **0.86 percentage points** |
 
 The run-by-run difference between Naive Bayes and the majority baseline lies
 between 7.4 and 10.0 percentage points. The mean improvement is 8.2 points.
@@ -150,17 +148,13 @@ percentage point, and every run is above its baseline.
 
 ### Is the performance acceptable?
 
-Yes, but with an important qualification. Naive Bayes learns useful structure
-and consistently beats the majority-class classifier, so its TBC is not
-obtained by simply reproducing the class imbalance. The model is also very
-good at recognising employees who stay: specificity is 92.57%. However,
-sensitivity for leavers is only 57.75%, which means that about 42% of the
-employees who actually leave are predicted as staying. For an HR retention
-problem, this type of error is often the most costly one. The TBC therefore
-overstates the operational usefulness of the model: a deployment decision
-should also consider sensitivity, precision and the cost of the two types of
-error. As a baseline and as an interpretable model, however, Naive Bayes is
-clearly acceptable.
+Yes, as an initial and interpretable baseline: accuracy exceeds the
+majority-class baseline in all five folds, by 7.4 to 10.0 percentage points.
+This supports the conclusion that Naive Bayes performs better than always
+predicting the most common class. However, the evaluation reports only
+correct counts, accuracy and the baseline; it does not show which class is
+misclassified. The result is therefore not enough by itself to establish
+operational suitability for an HR retention decision.
 
 ## 4. The final model learned on all the data
 
@@ -417,11 +411,10 @@ separately and related to a concrete quantity of the employee record.
 Naive Bayes is a simple, fast and interpretable classifier. On this dataset it
 reaches a mean TBC of 84.21%, about 8.2 percentage points above the
 majority-class baseline of 76.02%, and the improvement is consistent over
-five reproducible random splits. The model is particularly effective at
-recognising employees who stay (specificity 92.57%), but it detects only
-57.75% of leavers. The TBC alone therefore overstates its usefulness for a
-retention problem; sensitivity, precision and the cost of the two error types
-should also be considered.
+five reproducible random splits. The mean number of correct predictions is
+2,807.4 per test fold. These results make it a useful baseline, but the
+accuracy-only evaluation does not reveal class-specific errors and should not
+be treated as a complete assessment for a retention problem.
 
 The theoretical analysis explains how the model works. Qualitative attributes
 are handled with conditional frequency tables $P(A\mid C)$; quantitative
